@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ngawang Samten Pelzang - Software & Data Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan-glow: rgba(0, 190, 255, 0.7);
+            --cyan-glow-soft: rgba(0, 190, 255, 0.2);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 120px 2rem;
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .section:last-child {
+            border-bottom: none;
+        }
+        .project-card, .achievement-card {
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .project-card:hover {
+            transform: rotateY(5deg) rotateX(2deg) scale(1.03);
+            box-shadow: 0 25px 50px -12px rgba(0, 190, 255, 0.15);
+        }
+        .skill-icon {
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .skill-icon:hover {
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 15px var(--cyan-glow));
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .timeline { position: relative; max-width: 1200px; margin: 0 auto; }
+        .timeline::after { content: ''; position: absolute; width: 3px; background-color: rgba(255,255,255,0.1); top: 0; bottom: 0; left: 50%; margin-left: -1.5px; }
+        .timeline-container { padding: 10px 40px; position: relative; background-color: inherit; width: 50%; }
+        .timeline-container::after { content: ''; position: absolute; width: 20px; height: 20px; right: -10px; background-color: #000; border: 4px solid var(--cyan-glow); top: 15px; border-radius: 50%; z-index: 1; }
+        .timeline-left { left: 0; }
+        .timeline-right { left: 50%; }
+        .timeline-right::after { left: -10px; }
+        .timeline-content { padding: 20px 30px; background-color: rgba(255,255,255,0.03); border-radius: 16px; position: relative; }
+        .timeline-container:hover .timeline-content { background-color: rgba(255,255,255,0.07); }
+        .timeline-container:hover::after { background-color: var(--cyan-glow); }
+        .confetti { position: fixed; width: 10px; height: 10px; background-color: #f00; opacity: 0; pointer-events: none; }
+
+        @keyframes cheeky-fade {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            10%, 90% { opacity: 1; transform: translateY(0); }
+        }
+        .cheeky-text {
+            animation: cheeky-fade 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Hero Section -->
+    <section id="hero" class="h-screen flex flex-col items-center justify-center text-center relative overflow-hidden">
+        <div class="canvas-container" id="hero-canvas"></div>
+        <div class="relative z-10 p-4">
+            <h1 class="text-5xl md:text-8xl font-black tracking-tight text-white leading-tight" style="text-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+                Ngawang Samten Pelzang
+            </h1>
+            <p class="mt-4 md:mt-6 text-lg md:text-2xl text-gray-300 max-w-3xl mx-auto">
+                Software & Data Engineer - building intelligent systems with precision, creativity, and caffeine.
+            </p>
+            <p class="mt-8 text-md text-cyan-400/80 cheeky-text">
+                Crafted with logic, passion, and maybe one too many SQL joins.
+            </p>
+            <a href="#about" class="mt-12 inline-block rounded-full glass-effect text-white py-3 px-8 text-lg font-medium transition-all duration-300 hover:bg-white hover:text-black hover:shadow-2xl hover:shadow-cyan-500/50 transform hover:scale-105">
+                Scroll to decode my story ↓
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Content Wrapper -->
+    <main class="bg-black relative z-10">
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-12 items-center">
+                <div class="md:col-span-2 fade-in">
+                    <div class="w-64 h-64 md:w-80 md:h-80 mx-auto rounded-full overflow-hidden shadow-2xl shadow-cyan-500/20 glass-effect p-2">
+                        <img src="images/profile.png" alt="Ngawang Samten Pelzang" class="w-full h-full object-cover rounded-full filter grayscale">
+                    </div>
+                </div>
+                <div class="md:col-span-3 text-left fade-in" style="transition-delay: 200ms;">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Hello from Brisbane.</h2>
+                    <p class="text-gray-300 text-lg leading-relaxed mb-8">
+                        I'm a Software & Data Engineer passionate about transforming chaos into clean data pipelines, deploying AI models to production, and occasionally making 3D things spin beautifully on the web.
+                    </p>
+                    <div class="flex flex-wrap gap-4 justify-start">
+                        <!-- Skill Icons -->
+                        <div class="skill-icon" title="Python"><svg class="w-12 h-12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#3776AB"><path d="M16.22,10.33a2.33,2.33,0,0,1-2.28-2.28V3.25a2.33,2.33,0,0,1,2.28-2.28h4.8A2.33,2.33,0,0,1,23.3,3.25v4.8A2.33,2.33,0,0,1,21,10.33Zm-8.44,0h4.8a2.33,2.33,0,0,0,2.28-2.28V3.25A2.33,2.33,0,0,0,14.86,1h-4.8A2.33,2.33,0,0,0,7.78,3.25v4.8A2.33,2.33,0,0,0,10.06,10.33ZM7.78,13.67H3a2.33,2.33,0,0,1-2.28-2.28V6.59A2.33,2.33,0,0,1,3,4.31H7.78Zm13.22,0H16.22v4.8a2.33,2.33,0,0,1-2.28,2.28h-4.8a2.33,2.33,0,0,1-2.28-2.28v-4.8a2.33,2.33,0,0,1-2.28-2.28V6.59a2.33,2.33,0,0,0-2.28-2.28H3a2.33,2.33,0,0,0-2.28,2.28v4.8A2.33,2.33,0,0,0,3,16h4.8a2.33,2.33,0,0,0,2.28,2.28h4.8a2.33,2.33,0,0,0,2.28-2.28v-4.8a2.33,2.33,0,0,0,2.28-2.28Z"/></svg></div>
+                        <div class="skill-icon" title="Amazon AWS"><svg class="w-12 h-12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FF9900"><path d="M13.4,16.2l-3.6,3.6c-0.8,0.8-2,0.8-2.8,0l-3.2-3.2c-0.8-0.8-0.8-2,0-2.8l3.6-3.6c0.8-0.8,2-0.8,2.8,0l3.2,3.2 C14.2,14.2,14.2,15.4,13.4,16.2z M17.4,12.2l3.6-3.6c0.8-0.8,0.8-2,0-2.8l-3.2-3.2c-0.8-0.8-2-0.8-2.8,0l-3.6,3.6c-0.8,0.8-0.8,2,0,2.8l3.2,3.2 C15.4,13,16.6,13,17.4,12.2z M9.4,8.2L13,4.6c0.8-0.8,0.8-2,0-2.8L9.8,1.4c-0.8-0.8-2-0.8-2.8,0L3.4,5c-0.8,0.8-0.8,2,0,2.8l3.2,3.2C7.4,8.9,8.6,8.9,9.4,8.2z M17.8,21L14.2,17.4c-0.8-0.8-2-0.8-2.8,0l-3.2,3.2c-0.8,0.8-0.8,2,0,2.8l3.6,3.6c0.8,0.8,2,0.8,2.8,0l3.2-3.2C18.6,23,18.6,21.8,17.8,21z"/></svg></div>
+                        <div class="skill-icon" title="Databricks"><svg class="w-12 h-12" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#E25A1C"><path d="M12 2L2 7l10 5 10-5-10-5zm0 11.5L5.5 10 2 11.5l10 5 10-5L18.5 10 12 13.5zM12 18l-6.5-3.25L2 16.5l10 5 10-5-3.5-1.75L12 18z"/></svg></div>
+                        <div class="skill-icon" title="dbt"><svg class="w-12 h-12 text-orange-500" fill="currentColor" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>dbt</title><path d="M17.202 14.562c.622-.008 1.15.032 1.637.135 1.57.327 2.82 1.17 3.515 2.502.93 1.777.535 3.996-1.012 5.166-1.385 1.043-3.344 1.14-4.992.29-1.78-.915-2.863-2.65-2.863-4.62 0-.34.032-.67.092-.99.208-1.25.79-2.31 1.623-3.093zm-10.966.012c.708 0 1.317.06 1.815.176 1.61.375 2.843 1.29 3.42 2.76.715 1.808.28 4.085-1.136 5.25-1.314 1.07-3.23.99-4.735-.21-.91-.72-1.55-1.73-1.82-2.88-.23-.97-.22-2.02.02-3.03.49-1.89 1.95-3.26 3.43-3.26zM12.016.002C5.376.002 0 5.378 0 12.018s5.376 12.016 12.016 12.016S24.032 18.658 24.032 12.018C24.032 5.378 18.656.002 12.016.002z"/></svg></div>
+                        <div class="skill-icon" title="Apache Spark"><svg class="w-12 h-12" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Apache Spark</title><path fill="#E25A1C" d="M12.932 5.388L9.006 12l3.926 6.612 4.96-2.864-2.09-3.748 2.09-3.748-4.96-2.864zM9.006 12l-4.96 2.864 2.846 5.12L1.932 17.12 6.16 12 1.932 6.88l4.96-2.864L4.046 9.136 9.006 12z"/></svg></div>
+                        <div class="skill-icon" title="Next.js"><svg class="w-12 h-12" fill="#fff" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16.5 17.653c.825 0 1.5-.675 1.5-1.5s-.675-1.5-1.5-1.5-1.5.675-1.5 1.5.675 1.5 1.5 1.5zm-9-1.5c0 .825.675 1.5 1.5 1.5s1.5-.675 1.5-1.5-.675-1.5-1.5-1.5-1.5.675-1.5 1.5z M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></div>
+                        <div class="skill-icon" title="Blender"><svg class="w-12 h-12" viewBox="0 0 24 24" fill="#F5792A" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 12a9.5 9.5 0 0 1 9.5-9.5 9.5 9.5 0 0 1 9.5 9.5 9.5 9.5 0 0 1-9.5 9.5A9.5 9.5 0 0 1 2.5 12zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><circle cx="12" cy="12" r="4.5" fill="#00ADEF"/><path d="M12 7.5a4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 0 0-9zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill="#fff"/></svg></div>
+                        <div class="skill-icon" title="Django"><svg class="w-12 h-12" fill="#092E20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 16.14V7.86C0 7.15 0.28 6.48 0.76 5.99L5.99 0.76C6.48 0.28 7.15 0 7.86 0H16.14C16.85 0 17.52 0.28 18.01 0.76L23.24 5.99C23.72 6.48 24 7.15 24 7.86V16.14C24 16.85 23.72 17.52 23.24 18.01L18.01 23.24C17.52 23.72 16.85 24 16.14 24H7.86C7.15 24 6.48 23.72 5.99 23.24L0.76 18.01C0.28 17.52 0 16.85 0 16.14Z"/></svg></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Experience Timeline Section -->
+        <section id="experience" class="section">
+            <div class="max-w-7xl mx-auto text-center">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-12 fade-in">Career Timeline</h2>
+                <div class="timeline">
+                    <div class="timeline-container timeline-left fade-in">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold">Data Engineer</h3>
+                            <h4 class="text-md text-cyan-400">Customology, Australia</h4>
+                            <p class="text-sm text-gray-400 mt-2">2024–Present</p>
+                            <p class="mt-2">Built and scaled data pipelines using CloverDX, MSSQL, Redshift & Databricks for real-time marketing and CRM integrations.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-container timeline-right fade-in">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold">Software Engineer</h3>
+                            <h4 class="text-md text-cyan-400">iRIS Business Services, India</h4>
+                            <p class="mt-2">Designed ETL solutions for the Royal Monetary Authority of Bhutan. Survived debugging SQL queries at 3 AM.</p>
+                        </div>
+                    </div>
+                     <div class="timeline-container timeline-left fade-in">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold">Mobile Developer Intern</h3>
+                            <h4 class="text-md text-cyan-400">New Edge Technology</h4>
+                            <p class="mt-2">Developed "Druk Abroad", a crucial app for connecting Bhutanese citizens living overseas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="section bg-black">
+            <div class="max-w-7xl mx-auto text-center">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-4 fade-in">Project Showcase</h2>
+                <p class="text-gray-400 text-lg mb-12 fade-in" style="transition-delay: 150ms;">Where logic gets a glow-up.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                    <div class="project-card glass-effect rounded-3xl p-8 text-left fade-in" style="transition-delay: 300ms;">
+                        <div class="rounded-2xl mb-6 shadow-lg bg-white p-16 h-80 flex items-center justify-center">
+                            <img src="images/NLP.webp" class="h-48">   
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">Dzongkha NLP Project</h3>
+                        <p class="text-gray-400 mt-2">Pioneering ASR, TTS, and translation AI for Bhutan’s national language.</p>
+                    </div>
+                    <div class="project-card glass-effect rounded-3xl p-8 text-left fade-in" style="transition-delay: 450ms;">
+                        <div class="rounded-2xl mb-6 shadow-lg bg-white p-4 h-80 flex items-center justify-center">
+                            <img src="images/datapipeline.png" class="h-64">
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">Data Pipelines at Scale</h3>
+                        <p class="text-gray-400 mt-2">Engineered real-time marketing & CRM integrations for high-volume data streams.</p>
+                    </div>
+                    <div class="project-card glass-effect rounded-3xl p-8 text-left fade-in" style="transition-delay: 600ms;">
+                        <div class="rounded-2xl mb-6 shadow-lg bg-white p-4 h-80 flex items-center justify-center">
+                            <img src="images/virtualMuseum.png" class="h-64">
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">Virtual Museum</h3>
+                        <p class="text-gray-400 mt-2">A 3D metaverse experience built from the ground up with Three.js & WebGL.</p>
+                    </div>
+                    <div class="project-card glass-effect rounded-3xl p-8 text-left fade-in" style="transition-delay: 750ms;">
+                        <div class="rounded-2xl mb-6 shadow-lg bg-white p-4 h-80 flex items-center justify-center">
+                            <img src="images/font.webp" class=" h-48">
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">Dzongkha Font Installer</h3>
+                        <p class="text-gray-400 mt-2">A surprisingly popular iOS app that simplifies font setup for an entire nation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Tech Stack Galaxy -->
+        <section id="tech-galaxy" class="section h-screen relative overflow-hidden">
+            <div class="canvas-container" id="galaxy-canvas"></div>
+            <div class="relative z-10 text-center p-4 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">Tech Stack Galaxy</h2>
+                <p class="text-gray-300 text-lg max-w-2xl mx-auto">My constellation of tools. Hover over the nodes to learn more (feature coming soon).</p>
+            </div>
+        </section>
+
+        <!-- Achievements -->
+        <section id="achievements" class="section">
+             <div class="max-w-7xl mx-auto text-center">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-12 fade-in">Achievements</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="achievement-card glass-effect rounded-3xl p-8 text-center fade-in">
+                        <div class="text-5xl mb-4">🥇</div>
+                        <h3 class="text-2xl font-bold text-white">1st in B.E. Information Technology</h3>
+                        <p class="text-gray-400 mt-2">Graduated top of my class, fueled by curiosity and an alarming amount of instant noodles.</p>
+                    </div>
+                    <div class="achievement-card glass-effect rounded-3xl p-8 text-center fade-in" style="transition-delay: 150ms;">
+                        <div class="text-5xl mb-4">🥈</div>
+                        <h3 class="text-2xl font-bold text-white">2nd Place, International Robotics Competition</h3>
+                        <p class="text-gray-400 mt-2">Co-led a team to a podium finish at e-Yantra, proving that our robot had (mostly) peaceful intentions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Contact Section -->
+        <footer id="contact" class="section min-h-0 py-24">
+            <div class="text-center fade-in">
+                <div id="contact-canvas" class="w-48 h-48 mx-auto mb-8"></div>
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">Let's Build Something.</h2>
+                <p class="text-gray-400 text-lg mb-8 max-w-xl mx-auto">Open to new projects, creative collaborations, or just a chat about the future of data.</p>
+                <div class="flex justify-center space-x-8">
+                     <a href="https://github.com/ngawang88" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300 skill-icon" aria-label="GitHub"><svg class="w-10 h-10" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+                    <a href="https://www.linkedin.com/in/ngawang767" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300 skill-icon" aria-label="LinkedIn"><svg class="w-10 h-10" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+                    <a href="mailto:nspunk767@gmail.com" class="text-gray-400 hover:text-cyan-400 transition-colors duration-300 skill-icon" aria-label="Email"><svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg></a>
+                </div>
+                <p id="signature" class="mt-12 text-gray-500 cursor-pointer transition-colors hover:text-white">Ngawang Samten Pelzang — © 2025</p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Fade-in elements on scroll
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -100px 0px" };
+        const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible');
+                appearOnScroll.unobserve(entry.target);
+            });
+        }, appearOptions);
+        faders.forEach(fader => appearOnScroll.observe(fader));
+        
+        // Confetti Easter Egg
+        const signature = document.getElementById('signature');
+        signature.addEventListener('click', () => {
+            for (let i = 0; i < 50; i++) {
+                createConfetti(signature);
+            }
+        });
+
+        function createConfetti(element) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            document.body.appendChild(confetti);
+            const colors = ['#00bfff', '#ffffff', '#ff4757', '#2ed573'];
+            const size = Math.random() * 8 + 4;
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            const rect = element.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+            confetti.style.left = `${startX}px`;
+            confetti.style.top = `${startY}px`;
+
+            const angle = Math.random() * 360;
+            const velocity = Math.random() * 50 + 50;
+            const gravity = 0.5;
+            let vx = Math.cos(angle * Math.PI / 180) * velocity / 5;
+            let vy = Math.sin(angle * Math.PI / 180) * velocity / 5;
+
+            let t = 0;
+            const animateConfetti = () => {
+                vy += gravity;
+                confetti.style.left = `${parseFloat(confetti.style.left) + vx}px`;
+                confetti.style.top = `${parseFloat(confetti.style.top) + vy}px`;
+                confetti.style.opacity = 1 - (t / 120);
+                t++;
+                if (t < 120) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    confetti.remove();
+                }
+            };
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // --- Three.js Scenes ---
+        function setupScene(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return null;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            return { scene, camera, renderer, container };
+        }
+
+        // Hero Scene
+        const heroSetup = setupScene('hero-canvas');
+        if (heroSetup) {
+            const { scene, camera, renderer } = heroSetup;
+            const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+            const material = new THREE.MeshStandardMaterial({
+                color: 0x00bfff, emissive: 0x003366, metalness: 0.8, roughness: 0.2, wireframe: true
+            });
+            const objects = [];
+            for (let i = 0; i < 200; i++) {
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
+                mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+                scene.add(mesh);
+                objects.push(mesh);
+            }
+            scene.add(new THREE.AmbientLight(0x404040, 2));
+            camera.position.z = 5;
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', e => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+            function animate() {
+                requestAnimationFrame(animate);
+                objects.forEach(o => { o.rotation.x += 0.002; o.rotation.y += 0.002; });
+                camera.position.x += (mouseX * 1 - camera.position.x) * 0.02;
+                camera.position.y += (mouseY * 1 - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Tech Galaxy Scene
+        const galaxySetup = setupScene('galaxy-canvas');
+        if (galaxySetup) {
+            const { scene, camera, renderer } = galaxySetup;
+            const group = new THREE.Group();
+            scene.add(group);
+            
+            const tech = [
+                'AWS', 'S3', 'Lambda', 'Glue', 'dbt', 'Databricks', 'Snowflake', 'Prefect', 'Apache Airflow',
+                'Terraform', 'Docker', 'Kubernetes', 'Python', 'PyTorch', 'TensorFlow', 'scikit-learn',
+                'Hugging Face', 'OpenAI', 'FastAPI', 'Django', 'Flask', 'PostgreSQL', 'MongoDB', 'Redis',
+                'Apache Kafka', 'RabbitMQ', 'Apache Spark', 'Spark Streaming', 'Kinesis', 'GitHub Actions',
+                'CI/CD', 'TypeScript', 'Node.js', 'React', 'Next.js', 'Flutter', 'Three.js', 'WebGL', 'Blender'
+            ];
+            
+            function createTextSprite(message) {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                context.font = 'Bold 40px Inter';
+                const width = context.measureText(message).width;
+                canvas.width = width;
+                canvas.height = 50;
+                context.font = 'Bold 40px Inter';
+                context.fillStyle = 'rgba(34, 211, 238, 0.8)';
+                context.fillText(message, 0, 40);
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(width/100, 50/100, 1);
+                return sprite;
+            }
+
+            tech.forEach(t => {
+                const sprite = createTextSprite(t);
+                const phi = Math.acos(-1 + (2 * Math.random()));
+                const theta = Math.sqrt(4 * Math.PI) * Math.random();
+                sprite.position.setFromSphericalCoords(4, phi, theta);
+                group.add(sprite);
+            });
+            
+            camera.position.z = 10;
+            function animate() {
+                requestAnimationFrame(animate);
+                group.rotation.y += 0.001;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+        
+        // Contact Scene
+        const contactSetup = setupScene('contact-canvas');
+        if(contactSetup) {
+            const { scene, camera, renderer } = contactSetup;
+            const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+            const material = new THREE.MeshStandardMaterial({ color: 0x0077ff, emissive: 0x001133, wireframe: true, metalness: 0.9, roughness: 0.1 });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.scale.setScalar(0.1);
+            scene.add(mesh);
+            scene.add(new THREE.PointLight(0x00bfff, 2, 100));
+            camera.position.z = 5;
+            function animate() {
+                requestAnimationFrame(animate);
+                mesh.rotation.x += 0.005;
+                mesh.rotation.y += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
+
+
